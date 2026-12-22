@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Revisão Lado a Lado · Espionagem Criativa Nouê (22/12/2026)</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1e222b;
+      --border: #2c3240;
+      --text: #f1f3f7;
+      --muted: #9ba3b5;
+      --gold: #d6b26e;
+      --green: #2ecc71;
+      --green-bg: rgba(46, 204, 113, 0.12);
+      --amber: #f39c12;
+      --amber-bg: rgba(243, 156, 18, 0.13);
+      --red: #ff5c5c;
+      --red-bg: rgba(255, 92, 92, 0.13);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 32px 60px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      max-width: 1380px;
+      margin: 0 auto 26px;
+      padding: 22px 26px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover {
+      border-color: var(--gold);
+      background: #252a36;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #121316;
+      border-color: var(--gold);
+    }
+    .btn-gold:hover {
+      background: #e3c283;
+    }
+    .nav-pills {
+      max-width: 1380px;
+      margin: 0 auto 24px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card {
+      max-width: 1380px;
+      margin: 0 auto 32px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 18px 24px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .b-ok { background: var(--green-bg); color: var(--green); border: 1px solid rgba(46,204,113,0.35); }
+    .b-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(243,156,18,0.35); }
+    .b-err { background: var(--red-bg); color: var(--red); border: 1px solid rgba(255,92,92,0.35); }
+    .b-code { background: #272c38; color: var(--gold); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 24px;
+      padding: 24px;
+    }
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 24px;
+    }
+    @media (max-width: 980px) {
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 14px 12px 44px; }
+      header, .card-head { padding: 14px 16px; }
+      .grid-2, .grid-equal { padding: 14px; gap: 16px; }
+      video.preview, img.preview { height: auto; max-height: 430px; }
+    }
+    .col-box {
+      background: #13161c;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .col-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .media-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .media-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .media-item span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    img.preview {
+      max-height: 470px;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    video.preview {
+      height: 470px;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .notes {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      font-size: 13.5px;
+    }
+    .notes h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .notes ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .notes li {
+      margin-bottom: 5px;
+    }
+    .alert-ok { border-left: 4px solid var(--green); }
+    .alert-warn { border-left: 4px solid var(--amber); }
+    .alert-err { border-left: 4px solid var(--red); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Painel de Revisão Lado a Lado · Espionagem Criativa (Nouê)</h1>
+      <div class="sub">Atualizado em 22/12/2026 às 18h35 · Referências originais do Renier à esquerda vs. Criativos entregues pelo time à direita</div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-gold" href="midia/BRIEFING_STE.pdf" target="_blank">Abrir PDF Completo da Ste</a>
+      <a class="btn" href="https://drive.google.com/drive/folders/1qop9Ub7ju6Bj7wh4Wt9TiZpGU882gm0Z" target="_blank">Pasta Briefing Gaby</a>
+      <a class="btn" href="https://drive.google.com/drive/folders/1PBi1WqLp3sDMpdeT3FUQ3JsD_87HbGcX" target="_blank">Pasta Entrega Ste (4 vídeos)</a>
+    </div>
+  </header>
+
+  <div class="nav-pills">
+    <a class="btn" href="#cr011">1. CR011 · Gaby (Conta do Kit)</a>
+    <a class="btn" href="#cr012">2. CR012 · Ste (Camufla, mantém, retoca)</a>
+    <a class="btn" href="#cr020">3. CR020 · Ste (A festa é hoje · Réveillon)</a>
+    <a class="btn" href="#cr019">4. CR019 · Ste (Aperta e aplica)</a>
+    <a class="btn" href="#cr026">5. CR026 · Ste (Glow sem fala)</a>
+  </div>
+
+  <!-- 1. CR011 GABY -->
+  <section class="card" id="cr011">
+    <div class="card-head">
+      <div class="card-title">
+        <span class="badge b-code">CR011 · Modelo B01</span>
+        <h2>Gaby · Fiz a conta do kit (Kit 3 Camuflage + Shampoo Pós)</h2>
+        <span class="badge b-warn">Quase 100%: Faltou V2 + detalhe no rótulo do Shampoo</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="https://sistema.nouecosmeticos.com.br/quadro/t/3236" target="_blank">Card #3236 (Gaby)</a>
+        <a class="btn" href="https://sistema.nouecosmeticos.com.br/quadro/t/3268" target="_blank">Card Subida #3268</a>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="col-box">
+        <div class="col-label"><span>Referência Original do Renier (B01 · Hidrabene)</span></div>
+        <div class="media-row">
+          <div class="media-item">
+            <img class="preview" src="midia/ref_cr011_b01.jpg" alt="Referência CR011 B01" />
+            <span>Modelo B01 (Hidrabene)</span>
+          </div>
+        </div>
+        <div class="notes">
+          <h4>O que o briefing pediu</h4>
+          <ul>
+            <li>Conta escrita à mão em cor vinho, valor antigo riscado, resultado grande sublinhado de verde e desconto circulado.</li>
+            <li>3 Camuflage + 1 Shampoo Pós em fila sobre pedra clara com sombra de janela.</li>
+            <li><strong>V1:</strong> "Fiz a conta do kit. Olha isso." (Feed + Story)</li>
+            <li><strong>V2:</strong> "Essa conta eu fiz duas vezes." (Feed + Story)</li>
+            <li><strong>V3 Motion (8 a 15s, 9:16 com som):</strong> conta escrita linha por linha + som de lápis.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-box">
+        <div class="col-label"><span>Entregue pela Gaby (V1 Feed + V1 Story + V3 Motion)</span></div>
+        <div class="media-row">
+          <div class="media-item">
+            <img class="preview" src="midia/cr011_gaby_v1_feed.png" alt="CR011 V1 Feed" />
+            <span>V1 Feed (4:5)</span>
+          </div>
+          <div class="media-item">
+            <img class="preview" src="midia/cr011_gaby_v1_story.png" alt="CR011 V1 Story" />
+            <span>V1 Story (9:16)</span>
+          </div>
+          <div class="media-item">
+            <video class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/cr011_gaby_v3_motion.mp4#t=0.05"></video>
+            <span>V3 Motion (9,5s c/ som)</span>
+          </div>
+        </div>
+        <div class="notes alert-warn">
+          <h4>Conferência Técnica</h4>
+          <ul>
+            <li><strong>Composição e estética:</strong> bateu muito bem com a referência da Hidrabene (cores, traços, sombra, preço R$ 510,90 riscado por R$ 277,70 e 46% OFF corretos no site).</li>
+            <li><strong>Ponto 1 (Faltou V2):</strong> não veio o par Feed + Story da V2 com o título <em>"Essa conta eu fiz duas vezes."</em></li>
+            <li><strong>Ponto 2 (Rótulo miúdo):</strong> na linha azul do 4º frasco (Shampoo), a letra miúda em cima de SHAMPOO saiu escrita <code>CAMLFLAGE</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CR012 STE -->
+  <section class="card" id="cr012">
+    <div class="card-head">
+      <div class="card-title">
+        <span class="badge b-code">CR012 · Modelo B06</span>
+        <h2>Ste · Camufla, mantém, retoca (IMG_6839.MOV · 35,7s)</h2>
+        <span class="badge b-ok">Aderente ao roteiro narrado (sem preço/cupom)</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-gold" onclick="playPair('ref012','ent012')">Dar Play nos 2 Juntos</button>
+        <a class="btn" href="https://sistema.nouecosmeticos.com.br/quadro/t/3237" target="_blank">Card #3237</a>
+        <a class="btn" href="https://sistema.nouecosmeticos.com.br/quadro/t/3267" target="_blank">Card Subida #3267</a>
+      </div>
+    </div>
+    <div class="grid-equal">
+      <div class="col-box">
+        <div class="col-label"><span>Referência Original do Renier (B06 · Le Moritz, 74 dias no ar)</span></div>
+        <div class="media-row">
+          <video id="ref012" class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/ref_cr012_b06.mp4#t=0.05"></video>
+        </div>
+        <div class="notes">
+          <h4>Briefing (Narrado · 25 a 30 s)</h4>
+          <ul>
+            <li><strong>O que copiar:</strong> voz calma por cima de cena real, uma ideia por corte, sem falar preço nem Black.</li>
+            <li><strong>0 a 4s:</strong> "Fio branco aparece duas vezes: hoje, e de novo quando a raiz cresce."</li>
+            <li><strong>4 a 12s:</strong> "Para hoje, o Camuflage. Passa no cabelo seco, espera 40 minutos e enxágua. Ele pigmenta só o fio branco."</li>
+            <li><strong>12 a 17s:</strong> "No dia a dia, o Shampoo Pós, que ajuda a cor a durar."</li>
+            <li><strong>17 a 24s:</strong> "E se a raiz aparecer antes da próxima aplicação, o Spray Touch. Seca em até 3 minutos e sai com shampoo."</li>
+            <li><strong>24 a 29s:</strong> "Os cinco vêm no kit Camufla e Retoca. Escolhe o seu tom."</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-box">
+        <div class="col-label"><span>Entregue pela Ste (IMG_6839.MOV · 35,7s)</span></div>
+        <div class="media-row">
+          <video id="ent012" class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/cr012_ste_video.mp4#t=0.05"></video>
+        </div>
+        <div class="notes alert-ok">
+          <h4>Conferência Técnica</h4>
+          <ul>
+            <li><strong>Roteiro e áudio:</strong> 100% fiel palavra por palavra ao roteiro do PDF, sem falar preço, cupom ou promessa proibida.</li>
+            <li><strong>Duração:</strong> ficou com 35,7s (briefing sugeria 25 a 30s).</li>
+            <li><strong>Observação visual:</strong> nos primeiros segundos aparece tarja amarela "Essa é a solução para seus fios brancos" em vez de legenda literal da primeira frase, depois segue com legenda por frase.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CR020 STE (REVEILLON) -->
+  <section class="card" id="cr020">
+    <div class="card-head">
+      <div class="card-title">
+        <span class="badge b-code">CR020 · Modelo B25 · RÉVEILLON</span>
+        <h2>Ste · A raiz apareceu e a festa é hoje (IMG_6849.MOV · 29,6s)</h2>
+        <span class="badge b-err">Divergência de formato: Briefing pedia Produto na Mão SEM VOZ e sem preço</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-gold" onclick="playPair('ref020','ent020')">Dar Play nos 2 Juntos</button>
+        <a class="btn" href="https://sistema.nouecosmeticos.com.br/quadro/t/3267" target="_blank">Card Subida #3267</a>
+      </div>
+    </div>
+    <div class="grid-equal">
+      <div class="col-box">
+        <div class="col-label"><span>Referência Original do Renier (B25 · Denavita, 96 dias no ar)</span></div>
+        <div class="media-row">
+          <video id="ref020" class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/ref_cr020_b25.mp4#t=0.05"></video>
+        </div>
+        <div class="notes">
+          <h4>Briefing (Produto na mão · 12 a 15 s · SEM FALA)</h4>
+          <ul>
+            <li><strong>O que copiar da referência:</strong> <em>"Texto fixo no topo e o produto trabalhando embaixo."</em></li>
+            <li><strong>Regra da Pág. 1 do PDF:</strong> <em>"Vídeo não fala preço, cupom nem frete."</em></li>
+            <li><strong>0 a 3s:</strong> Roupa de festa na cama, raiz no espelho. Texto: "A raiz apareceu. A festa é hoje."</li>
+            <li><strong>3 a 8s:</strong> Spray a 15 cm da raiz. Texto: "Hoje: Spray Touch. Até 3 minutos para secar."</li>
+            <li><strong>8 a 12s:</strong> Camuflage na pia. Texto: "Domingo, com calma: Camuflage."</li>
+            <li><strong>12 a 15s:</strong> Kit. Texto: "Os dois vêm no mesmo kit."</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-box">
+        <div class="col-label"><span>Entregue pela Ste (IMG_6849.MOV · 29,6s)</span></div>
+        <div class="media-row">
+          <video id="ent020" class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/cr020_ste_video.mp4#t=0.05"></video>
+        </div>
+        <div class="notes alert-err">
+          <h4>Conferência Técnica (Confirmar com Renier)</h4>
+          <ul>
+            <li><strong>Formato diferente da referência:</strong> o modelo B25 (Denavita) é um vídeo rápido de 12 a 15s com <strong>texto fixo no topo</strong> e sem narração. A Ste montou como vídeo narrado de 29,6s com legenda palavra a palavra.</li>
+            <li><strong>Fala de preço no final:</strong> aos 0:21 narra <em>"de R$ 619,90 por R$ 349,90 em até 6x sem juros"</em> (o valor bate com o site hoje, porém a Pág. 1 do PDF pede: <em>"Vídeo não fala preço, cupom nem frete"</em>).</li>
+            <li><strong>Urgência Réveillon:</strong> na #3267 o Renier anotou que o CR020 sobe assim que aprovado por causa do Réveillon.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CR019 STE -->
+  <section class="card" id="cr019">
+    <div class="card-head">
+      <div class="card-title">
+        <span class="badge b-code">CR019 · Modelo B07</span>
+        <h2>Ste · Aperta e aplica (IMG_6842.MOV · 22,3s)</h2>
+        <span class="badge b-err">Divergência de formato: Briefing pedia Produto na Mão SEM VOZ (12 a 15s)</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-gold" onclick="playPair('ref019','ent019')">Dar Play nos 2 Juntos</button>
+        <a class="btn" href="https://sistema.nouecosmeticos.com.br/quadro/t/3346" target="_blank">Card Subida #3346</a>
+      </div>
+    </div>
+    <div class="grid-equal">
+      <div class="col-box">
+        <div class="col-label"><span>Referência Original do Renier (B07 · Polar, 102 dias no ar)</span></div>
+        <div class="media-row">
+          <video id="ref019" class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/ref_cr019_b07.mp4#t=0.05"></video>
+        </div>
+        <div class="notes">
+          <h4>Briefing (Produto na mão · 12 a 15 s · SEM VOZ)</h4>
+          <ul>
+            <li><strong>O que copiar da referência:</strong> <em>"Mão, produto e um texto por corte. Sem voz."</em></li>
+            <li><strong>0 a 3s:</strong> Mão com luva aperta o frasco (som do pump). Texto: "Não mistura nada."</li>
+            <li><strong>3 a 6s:</strong> Creme na luva, bem perto. Texto: "Não leva água oxigenada."</li>
+            <li><strong>6 a 10s:</strong> Creme indo só no fio branco. Texto: "Pigmenta só o fio branco."</li>
+            <li><strong>10 a 14s:</strong> Mesma raiz, mesma luz, depois de seca. Texto: "40 minutos depois."</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-box">
+        <div class="col-label"><span>Entregue pela Ste (IMG_6842.MOV · 22,3s)</span></div>
+        <div class="media-row">
+          <video id="ent019" class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/cr019_ste_video.mp4#t=0.05"></video>
+        </div>
+        <div class="notes alert-err">
+          <h4>Conferência Técnica (Confirmar com Renier)</h4>
+          <ul>
+            <li><strong>Veio narrado em vez de sem voz:</strong> o modelo da Polar (B07) é ASMR/produto na mão sem locução (12 a 15s); o vídeo entregue tem 22,3s com locução completa.</li>
+            <li><strong>Chamada final:</strong> narra <em>"Leve 3 e ganhe o shampoo"</em> no fechamento, enquanto o destino do lote #3346 é a página unitária do Camuflage Medium.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CR026 STE -->
+  <section class="card" id="cr026">
+    <div class="card-head">
+      <div class="card-title">
+        <span class="badge b-code">CR026 · Modelo B08</span>
+        <h2>Ste · Glow sem fala (IMG_6845.MOV · 31,7s)</h2>
+        <span class="badge b-err">Divergência de formato: Briefing pedia SEM FALA e sem preço</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-gold" onclick="playPair('ref026','ent026')">Dar Play nos 2 Juntos</button>
+        <a class="btn" href="https://sistema.nouecosmeticos.com.br/quadro/t/3269" target="_blank">Card Subida #3269</a>
+      </div>
+    </div>
+    <div class="grid-equal">
+      <div class="col-box">
+        <div class="col-label"><span>Referência Original do Renier (B08 · Renova Be, 40 dias no ar)</span></div>
+        <div class="media-row">
+          <video id="ref026" class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/ref_cr026_b08.mp4#t=0.05"></video>
+        </div>
+        <div class="notes">
+          <h4>Briefing (Produto na mão · 20 a 25 s · SEM FALA)</h4>
+          <ul>
+            <li><strong>O que copiar da referência:</strong> <em>"Só mão, produto e som. O texto na tela ensina."</em></li>
+            <li><strong>0 a 4s:</strong> Bisnaga no pote não metálico. Texto: tom usado (ex: "Glow 8").</li>
+            <li><strong>4 a 8s:</strong> Entra Ox 10 e mistura. Texto: proporção da tabela (ex: "1:2 com Ox 10").</li>
+            <li><strong>8 a 14s:</strong> Pincel na mecha branca, cabelo seco. Texto: "Só onde tem branco".</li>
+            <li><strong>14 a 18s:</strong> Relógio. Texto: tempo do tom na tabela.</li>
+            <li><strong>18 a 25s:</strong> Enxágue e resultado seco. Texto: "A base continuou igual".</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-box">
+        <div class="col-label"><span>Entregue pela Ste (IMG_6845.MOV · 31,7s)</span></div>
+        <div class="media-row">
+          <video id="ent026" class="preview" controls playsinline webkit-playsinline preload="metadata" src="midia/cr026_ste_video.mp4#t=0.05"></video>
+        </div>
+        <div class="notes alert-err">
+          <h4>Conferência Técnica (Confirmar com Renier)</h4>
+          <ul>
+            <li><strong>Veio narrado:</strong> o próprio título da peça é <em>"Glow sem fala"</em> (só som ambiente/trilha + textos técnicos de tom, proporção 1:2 e tempo na tela), mas veio com locução e sem as plaquinhas técnicas de proporção/tempo.</li>
+            <li><strong>Fala de preço e desconto:</strong> aos 0:20 narra <em>"economiza 20%, de R$ 345,30 por R$ 277,70"</em> (bate com o site hoje, mas o PDF pede vídeo sem falar preço).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function playPair(idA, idB) {
+      const a = document.getElementById(idA);
+      const b = document.getElementById(idB);
+      if (!a || !b) return;
+      a.currentTime = 0;
+      b.currentTime = 0;
+      a.play();
+      b.play();
+    }
+  </script>
+</body>
+</html>
