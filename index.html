@@ -232,6 +232,18 @@
     .alert-ok { border-left: 4px solid var(--green); }
     .alert-warn { border-left: 4px solid var(--amber); }
     .alert-err { border-left: 4px solid var(--red); }
+    .voto { padding: 16px 24px 20px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .voto strong { margin-right: 6px; font-size: 14px; }
+    .voto button { padding: 12px 20px; font-size: 15px; }
+    .voto textarea { flex: 1 1 100%; min-height: 64px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #13161c; color: var(--text); font: inherit; font-size: 16px; }
+    .voto textarea[hidden] { display: none; }
+    .btn[aria-pressed="true"].sim { background: var(--green); border-color: var(--green); color: #0b1a10; }
+    .btn[aria-pressed="true"].nao { background: var(--amber); border-color: var(--amber); color: #1d1300; }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .nav-pills .ok { border-color: var(--green); }
+    .nav-pills .aj { border-color: var(--amber); }
+    #barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 12px 20px; background: var(--panel-2); border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px 14px; justify-content: center; align-items: center; font-size: 14px; }
+    body { padding-bottom: 150px !important; }
   </style>
 </head>
 <body>
@@ -1171,6 +1183,12 @@
     </div>
   </section>
 
+  <div id="barra">
+    <span id="placar" aria-live="polite"></span>
+    <button class="btn btn-gold" id="enviar" type="button">Enviar respostas pelo WhatsApp</button>
+    <button class="btn" id="copiar" type="button">Copiar texto</button>
+  </div>
+
   <script>
     function playPair(idA, idB) {
       const a = document.getElementById(idA);
@@ -1181,6 +1199,66 @@
       a.play();
       b.play();
     }
+
+    // Aprovação: fica salva neste aparelho até enviar pelo WhatsApp
+    (function () {
+      const CHAVE = 'revisao-espionagem-v1';
+      let votos = {};
+      try { votos = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) {}
+      const pecas = [...document.querySelectorAll('section.card')].map(s => ({
+        id: s.id, cod: s.id.toUpperCase(), el: s,
+        nome: s.querySelector('h2').textContent.replace(/ \((IMG_|Kit|Camuflage).*/, '') }));
+      const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(votos)); } catch (e) {} };
+      const resp = p => (votos[p.id] || {}).r || '';
+      function pintar() {
+        const ok = pecas.filter(p => resp(p) === 'sim').length;
+        const aj = pecas.filter(p => resp(p) === 'nao').length;
+        pecas.forEach(p => {
+          const r = resp(p);
+          p.sim.setAttribute('aria-pressed', r === 'sim');
+          p.nao.setAttribute('aria-pressed', r === 'nao');
+          p.txt.hidden = r !== 'nao';
+          const a = document.querySelector('.nav-pills a[href="#' + p.id + '"]');
+          if (a) { a.classList.toggle('ok', r === 'sim'); a.classList.toggle('aj', r === 'nao'); }
+        });
+        document.getElementById('placar').textContent =
+          ok + ' pode subir · ' + aj + ' para ajustar · ' + (pecas.length - ok - aj) + ' sem resposta';
+        document.getElementById('enviar').disabled = document.getElementById('copiar').disabled = !(ok + aj);
+      }
+      function mensagem() {
+        const bloco = (t, r, f) => {
+          const l = pecas.filter(p => resp(p) === r);
+          return l.length ? '\n\n*' + t + '*\n' + l.map(f).join('\n') : '';
+        };
+        const nota = p => { const t = (votos[p.id].t || '').trim(); return t ? ': ' + t : ''; };
+        return '*Revisão Espionagem Criativa*'
+          + bloco('PODE SUBIR', 'sim', p => '✅ ' + p.cod + ' · ' + p.nome)
+          + bloco('PRECISA AJUSTAR', 'nao', p => '🔧 ' + p.cod + ' · ' + p.nome + nota(p))
+          + bloco('SEM RESPOSTA', '', p => p.cod);
+      }
+      pecas.forEach(p => {
+        const d = document.createElement('div');
+        d.className = 'voto';
+        d.innerHTML = '<strong>' + p.cod + ':</strong><button type="button" class="btn sim">✅ Pode subir</button>'
+          + '<button type="button" class="btn nao">🔧 Precisa ajustar</button>'
+          + '<textarea hidden aria-label="O que ajustar no ' + p.cod + '" placeholder="O que ajustar? Se for só uma versão, diga qual (V1, V2 ou V3)."></textarea>';
+        p.el.appendChild(d);
+        p.sim = d.querySelector('.sim'); p.nao = d.querySelector('.nao'); p.txt = d.querySelector('textarea');
+        p.txt.value = (votos[p.id] || {}).t || '';
+        const votar = r => { const v = votos[p.id] || {}; v.r = v.r === r ? '' : r; votos[p.id] = v; salvar(); pintar(); };
+        p.sim.onclick = () => votar('sim');
+        p.nao.onclick = () => { votar('nao'); if (!p.txt.hidden) p.txt.focus(); };
+        p.txt.oninput = () => { votos[p.id].t = p.txt.value; salvar(); };
+      });
+      document.getElementById('enviar').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(mensagem()), '_blank');
+      document.getElementById('copiar').onclick = async e => {
+        const b = e.currentTarget;
+        try { await navigator.clipboard.writeText(mensagem()); b.textContent = 'Copiado'; }
+        catch (x) { window.prompt('Copie o texto:', mensagem()); }
+        setTimeout(() => { b.textContent = 'Copiar texto'; }, 1800);
+      };
+      pintar();
+    })();
   </script>
 </body>
 </html>
