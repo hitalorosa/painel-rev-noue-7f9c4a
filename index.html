@@ -237,6 +237,7 @@
     .voto button { padding: 12px 20px; font-size: 15px; }
     .voto textarea { flex: 1 1 100%; min-height: 64px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #13161c; color: var(--text); font: inherit; font-size: 16px; }
     .voto [hidden] { display: none !important; }
+    .card[hidden], .nav-pills [hidden] { display: none; }
     .ajuste { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 10px; }
     .btn[aria-pressed="true"].sim { background: var(--green); border-color: var(--green); color: #0b1a10; }
     .btn[aria-pressed="true"].nao { background: var(--amber); border-color: var(--amber); color: #1d1300; }
@@ -252,7 +253,7 @@
   <header>
     <div>
       <h1>Painel de Revisão Lado a Lado · Espionagem Criativa (Nouê)</h1>
-      <div class="sub">Atualizado em 23/12/2026 às 16h50 · 14 peças · Referências originais do Renier à esquerda vs. Criativos entregues pelo time à direita</div>
+      <div class="sub">Atualizado em 23/12/2026 às 16h50 · Referências originais do Renier à esquerda vs. Criativos entregues pelo time à direita</div>
     </div>
     <div class="top-actions">
       <a class="btn btn-gold" href="midia/BRIEFING_STE.pdf" target="_blank">Abrir PDF Completo da Ste</a>
@@ -1212,8 +1213,10 @@
       const pecas = [...document.querySelectorAll('section.card')].map(s => ({ id: s.id, cod: s.id.toUpperCase(), el: s }));
       const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; if (t === 'button') e.type = 'button'; return e; };
       function pintar() {
+        const abertas = pecas.filter(p => votos[p.id] !== 'subiu');
         pecas.forEach(p => {
           const r = votos[p.id] || '';
+          p.el.hidden = r === 'subiu';
           p.st.textContent = r === 'sim' ? '✅ Liberado para subir' : r === 'nao' ? '🔧 Em ajuste' : 'Aguardando o Renier';
           p.st.className = 'badge ' + (r === 'sim' ? 'b-ok' : r === 'nao' ? 'b-warn' : 'b-code');
           if (codigo) {
@@ -1222,10 +1225,10 @@
             p.des.hidden = !r;
           }
           const a = document.querySelector('.nav-pills a[href="#' + p.id + '"]');
-          if (a) { a.classList.toggle('ok', r === 'sim'); a.classList.toggle('aj', r === 'nao'); }
+          if (a) { a.hidden = r === 'subiu'; a.classList.toggle('ok', r === 'sim'); a.classList.toggle('aj', r === 'nao'); }
         });
         const n = r => pecas.filter(p => votos[p.id] === r).length;
-        placar.textContent = n('sim') + ' liberadas · ' + n('nao') + ' em ajuste · ' + (pecas.length - n('sim') - n('nao')) + ' aguardando';
+        placar.textContent = n('sim') + ' liberadas · ' + n('nao') + ' em ajuste · ' + (abertas.length - n('sim') - n('nao')) + ' aguardando';
       }
       async function votar(p, r) {
         const nota = r === 'nao' ? p.txt.value.trim() : '';
