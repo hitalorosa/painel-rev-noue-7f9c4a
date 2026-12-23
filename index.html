@@ -236,7 +236,8 @@
     .voto strong { margin-right: 6px; font-size: 14px; }
     .voto button { padding: 12px 20px; font-size: 15px; }
     .voto textarea { flex: 1 1 100%; min-height: 64px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #13161c; color: var(--text); font: inherit; font-size: 16px; }
-    .voto textarea[hidden] { display: none; }
+    .voto [hidden] { display: none !important; }
+    .ajuste { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 10px; }
     .btn[aria-pressed="true"].sim { background: var(--green); border-color: var(--green); color: #0b1a10; }
     .btn[aria-pressed="true"].nao { background: var(--amber); border-color: var(--amber); color: #1d1300; }
     .btn:disabled { opacity: .45; cursor: default; }
@@ -1185,8 +1186,6 @@
 
   <div id="barra">
     <span id="placar" aria-live="polite"></span>
-    <button class="btn btn-gold" id="enviar" type="button">Enviar respostas pelo WhatsApp</button>
-    <button class="btn" id="copiar" type="button">Copiar texto</button>
   </div>
 
   <script>
@@ -1200,64 +1199,81 @@
       b.play();
     }
 
-    // Aprovação: fica salva neste aparelho até enviar pelo WhatsApp
+    // Aprovação: o clique vai direto para o Quadro da Nouê
     (function () {
-      const CHAVE = 'revisao-espionagem-v1';
+      const API = 'https://aprovacao-renier.vercel.app/api/voto';
+      const CHAVE = 'revisao-codigo';
+      const m = location.hash.match(/^#r=([a-f0-9]{24})$/);
+      let codigo = '';
+      try { if (m) localStorage.setItem(CHAVE, m[1]); codigo = localStorage.getItem(CHAVE) || ''; } catch (e) { codigo = m ? m[1] : ''; }
+      if (m) history.replaceState(null, '', location.pathname + location.search);
+      const placar = document.getElementById('placar');
       let votos = {};
-      try { votos = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) {}
-      const pecas = [...document.querySelectorAll('section.card')].map(s => ({
-        id: s.id, cod: s.id.toUpperCase(), el: s,
-        nome: s.querySelector('h2').textContent.replace(/ \((IMG_|Kit|Camuflage).*/, '') }));
-      const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(votos)); } catch (e) {} };
-      const resp = p => (votos[p.id] || {}).r || '';
+      const pecas = [...document.querySelectorAll('section.card')].map(s => ({ id: s.id, cod: s.id.toUpperCase(), el: s }));
+      const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; if (t === 'button') e.type = 'button'; return e; };
       function pintar() {
-        const ok = pecas.filter(p => resp(p) === 'sim').length;
-        const aj = pecas.filter(p => resp(p) === 'nao').length;
         pecas.forEach(p => {
-          const r = resp(p);
-          p.sim.setAttribute('aria-pressed', r === 'sim');
-          p.nao.setAttribute('aria-pressed', r === 'nao');
-          p.txt.hidden = r !== 'nao';
+          const r = votos[p.id] || '';
+          p.st.textContent = r === 'sim' ? '✅ Liberado para subir' : r === 'nao' ? '🔧 Em ajuste' : 'Aguardando o Renier';
+          p.st.className = 'badge ' + (r === 'sim' ? 'b-ok' : r === 'nao' ? 'b-warn' : 'b-code');
+          if (codigo) {
+            p.sim.setAttribute('aria-pressed', r === 'sim');
+            p.nao.setAttribute('aria-pressed', r === 'nao');
+            p.des.hidden = !r;
+          }
           const a = document.querySelector('.nav-pills a[href="#' + p.id + '"]');
           if (a) { a.classList.toggle('ok', r === 'sim'); a.classList.toggle('aj', r === 'nao'); }
         });
-        document.getElementById('placar').textContent =
-          ok + ' pode subir · ' + aj + ' para ajustar · ' + (pecas.length - ok - aj) + ' sem resposta';
-        document.getElementById('enviar').disabled = document.getElementById('copiar').disabled = !(ok + aj);
+        const n = r => pecas.filter(p => votos[p.id] === r).length;
+        placar.textContent = n('sim') + ' liberadas · ' + n('nao') + ' em ajuste · ' + (pecas.length - n('sim') - n('nao')) + ' aguardando';
       }
-      function mensagem() {
-        const bloco = (t, r, f) => {
-          const l = pecas.filter(p => resp(p) === r);
-          return l.length ? '\n\n*' + t + '*\n' + l.map(f).join('\n') : '';
-        };
-        const nota = p => { const t = (votos[p.id].t || '').trim(); return t ? ': ' + t : ''; };
-        return '*Revisão Espionagem Criativa*'
-          + bloco('PODE SUBIR', 'sim', p => '✅ ' + p.cod + ' · ' + p.nome)
-          + bloco('PRECISA AJUSTAR', 'nao', p => '🔧 ' + p.cod + ' · ' + p.nome + nota(p))
-          + bloco('SEM RESPOSTA', '', p => p.cod);
+      async function votar(p, r) {
+        const nota = r === 'nao' ? p.txt.value.trim() : '';
+        if (r === 'nao' && !nota) { p.msg.textContent = 'Escreva o que ajustar.'; p.txt.focus(); return; }
+        const bts = [...p.box.querySelectorAll('button')];
+        bts.forEach(b => { b.disabled = true; });
+        p.msg.textContent = 'Registrando no quadro...';
+        try {
+          const j = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c: codigo, id: p.id, r: r, nota: nota }) })).json();
+          if (!j.ok) throw new Error(j.erro);
+          votos[p.id] = r;
+          p.aj.hidden = true;
+          if (r !== 'nao') p.txt.value = '';
+          p.msg.textContent = r ? 'Registrado no quadro.' : 'Resposta desfeita no quadro.';
+        } catch (e) {
+          p.msg.textContent = 'Não registrou: ' + (e instanceof TypeError ? 'sem conexão. Tente de novo.' : e.message);
+        }
+        bts.forEach(b => { b.disabled = false; });
+        pintar();
       }
       pecas.forEach(p => {
-        const d = document.createElement('div');
-        d.className = 'voto';
-        d.innerHTML = '<strong>' + p.cod + ':</strong><button type="button" class="btn sim">✅ Pode subir</button>'
-          + '<button type="button" class="btn nao">🔧 Precisa ajustar</button>'
-          + '<textarea hidden aria-label="O que ajustar no ' + p.cod + '" placeholder="O que ajustar? Se for só uma versão, diga qual (V1, V2 ou V3)."></textarea>';
-        p.el.appendChild(d);
-        p.sim = d.querySelector('.sim'); p.nao = d.querySelector('.nao'); p.txt = d.querySelector('textarea');
-        p.txt.value = (votos[p.id] || {}).t || '';
-        const votar = r => { const v = votos[p.id] || {}; v.r = v.r === r ? '' : r; votos[p.id] = v; salvar(); pintar(); };
-        p.sim.onclick = () => votar('sim');
-        p.nao.onclick = () => { votar('nao'); if (!p.txt.hidden) p.txt.focus(); };
-        p.txt.oninput = () => { votos[p.id].t = p.txt.value; salvar(); };
+        p.box = el('div', 'voto');
+        p.st = el('span', 'badge b-code');
+        p.box.append(el('strong', '', p.cod + ':'), p.st);
+        if (codigo) {
+          p.sim = el('button', 'btn sim', '✅ Pode subir');
+          p.nao = el('button', 'btn nao', '🔧 Precisa ajustar');
+          p.des = el('button', 'btn', 'Desfazer');
+          p.msg = el('span', 'sub'); p.msg.setAttribute('role', 'status');
+          p.aj = el('div', 'ajuste'); p.aj.hidden = true;
+          p.txt = el('textarea');
+          p.txt.maxLength = 1000;
+          p.txt.setAttribute('aria-label', 'O que ajustar no ' + p.cod);
+          p.txt.placeholder = 'O que ajustar? Se for só uma versão, diga qual (V1, V2 ou V3).';
+          const env = el('button', 'btn btn-gold', 'Enviar ajuste');
+          p.aj.append(p.txt, env);
+          p.box.append(p.sim, p.nao, p.des, p.msg, p.aj);
+          p.sim.onclick = () => { if (votos[p.id] !== 'sim') votar(p, 'sim'); };
+          p.nao.onclick = () => { p.aj.hidden = !p.aj.hidden; if (!p.aj.hidden) p.txt.focus(); };
+          p.des.onclick = () => votar(p, '');
+          env.onclick = () => votar(p, 'nao');
+        }
+        p.el.appendChild(p.box);
       });
-      document.getElementById('enviar').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(mensagem()), '_blank');
-      document.getElementById('copiar').onclick = async e => {
-        const b = e.currentTarget;
-        try { await navigator.clipboard.writeText(mensagem()); b.textContent = 'Copiado'; }
-        catch (x) { window.prompt('Copie o texto:', mensagem()); }
-        setTimeout(() => { b.textContent = 'Copiar texto'; }, 1800);
-      };
       pintar();
+      placar.textContent = 'Carregando as respostas...';
+      fetch(API).then(r => r.json()).then(j => { if (!j.ok) throw 0; votos = Object.assign(j.votos, votos); pintar(); })
+        .catch(() => { placar.textContent = 'Não consegui carregar as respostas. Atualize a página.'; });
     })();
   </script>
 </body>
